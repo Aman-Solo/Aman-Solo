@@ -10,6 +10,7 @@ and projects are still updated and the last good graphs stay in place.
 Local use:  python engine/profile.py --data data.json
 """
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -20,6 +21,9 @@ import textwrap
 import urllib.request
 import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
+
+ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
@@ -50,13 +54,6 @@ THEMES = {
 
 
 # ---------------------------------------------------------------- data
-
-def api(path):
-    req = urllib.request.Request("https://api.github.com/" + path, headers={
-        "Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "profile-activity"})
-    with urllib.request.urlopen(req, timeout=30) as res:
-        return json.load(res)
-
 
 def gql(query, **variables):
     req = urllib.request.Request(
@@ -90,12 +87,6 @@ def fetch(login):
             name = repo["primaryLanguage"]["name"]
             langs[name] = langs.get(name, 0) + 1
     data = {"days": days, "langs": langs, "today": now.date().isoformat()}
-    try:  # GitHub Pages on? Then the graphs link to the page where everything can be hovered
-        owner, repo = os.environ.get("GITHUB_REPOSITORY", f"{login}/{login}").split("/")
-        if api(f"repos/{owner}/{repo}").get("has_pages"):
-            data["live"] = f"https://{owner.lower()}.github.io/{repo}/"
-    except (OSError, KeyError, ValueError) as e:
-        print(f"::warning title=Hover page::Could not check GitHub Pages ({e}).")
     try:
         data["details"] = fetch_details(login, int(user["createdAt"][:4]), now)
     except (OSError, RuntimeError, KeyError, TypeError, ValueError) as e:
@@ -1189,10 +1180,269 @@ def hover(text):
     return ' title="' + esc(text).replace('"', "&quot;").replace("\n", "&#10;") + '"' if text else ""
 
 
-def picture(name, width, alt, text="", link=""):
-    html = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/{name}-dark.svg">'
+def picture(name, width, alt, text=""):
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/{name}-dark.svg">'
             f'<img src="./assets/{name}-light.svg" width="{width}" alt="{esc(alt)}"{hover(text)}></picture>')
-    return f'<a href="{esc(link)}">{html}</a>' if link else html
+
+
+# ------------------------------------------------------------- windows
+#
+# GitHub shows a graph as one flat picture, and a picture can only have one hover text. So a graph
+# goes on the page as many small windows onto the same drawing, side by side without a gap, and
+# every window has a hover text of its own. Together they look exactly like the one picture.
+
+GRIDS = [(72, 18), (60, 16), (48, 14), (40, 12), (36, 11), (30, 10), (24, 9), (20, 8), (16, 6)]  # finest first
+SPANS = (72, 36, 24, 12, 6, 4, 3, 2, 1)  # how many columns one window may cover
+WINDOWS_MOVING = int(os.environ.get("MOVING", 60))
+SHRINK = "<sup><sub><sub><sub><sub><sub><sub><sub>", "</sub></sub></sub></sub></sub></sub></sub></sup>"  # no line height and tiny text: rows touch, and nothing invisible catches the mouse
+README_LIMIT = 430_000  # GitHub cuts a README off at 500 KiB
+
+
+def outline(d):
+    """The points along a path."""
+    pts, x, y, x0, y0, cmd = [], 0.0, 0.0, 0.0, 0.0, ""
+    tokens = re.findall(r"[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?", d)
+    i, need = 0, {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmd, i = tokens[i], i + 1
+        kind, rel = cmd.upper(), cmd.islower()
+        v = [float(n) for n in tokens[i:i + need[kind]]]
+        i += need[kind]
+        bx, by = (x, y) if rel else (0, 0)
+        if kind == "Z":
+            nx, ny, bend = x0, y0, []
+        elif kind == "H":
+            nx, ny, bend = v[0] + bx, y, []
+        elif kind == "V":
+            nx, ny, bend = x, v[0] + by, []
+        else:
+            nx, ny = v[-2] + bx, v[-1] + by
+            bend = [(v[k] + bx, v[k + 1] + by) for k in range(0, len(v) - 2, 2)] if kind in "CSQ" else []
+        if kind == "M":
+            x0, y0 = nx, ny
+            pts.append((nx, ny))
+            cmd = "l" if rel else "L"
+        else:
+            nodes = [(x, y)] + bend + [(nx, ny)]
+            steps = max(1, int(sum(math.dist(p, q) for p, q in zip(nodes, nodes[1:])) / 9))
+            for k in range(1, steps + 1):
+                row, u = nodes, k / steps
+                while len(row) > 1:
+                    row = [(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u) for p, q in zip(row, row[1:])]
+                pts.append(row[0])
+        x, y = nx, ny
+    return pts
+
+
+def shapes_of(root, visit):
+    """Walk a drawing and report every shape: visit(element, hover text, is it carried along a path, boxes, points)."""
+    def walk(el, text, dx, dy, scale, ride):
+        tag, get = el.tag.split("}")[-1], lambda k: float(el.get(k) or 0)
+        if tag in ("title", "style", "defs", "linearGradient", "radialGradient") or tag.startswith("animate"):
+            return
+        text = text or next((k.text for k in el if k.tag.endswith("}title")), None)
+        ride = ride or next((outline(k.get("path") or "") for k in el if k.tag.endswith("}animateMotion")), None)
+        for name, args in re.findall(r"(\w+)\(([^)]*)\)", el.get("transform") or ""):
+            v = [float(n) for n in re.findall(r"-?[\d.]+", args)]
+            if name == "translate":
+                dx, dy = dx + v[0] * scale, dy + (v[1] if len(v) > 1 else 0) * scale
+            elif name == "scale":
+                scale *= v[0]
+        box, pts = None, []
+        if tag == "circle" or tag == "ellipse":
+            rx, ry = get("r") or get("rx"), get("r") or get("ry")
+            box = (get("cx") - rx, get("cy") - ry, get("cx") + rx, get("cy") + ry)
+        elif tag == "rect":
+            box = (get("x"), get("y"), get("x") + get("width"), get("y") + get("height"))
+        elif tag == "text":
+            size, wide = get("font-size"), len("".join(el.itertext())) * get("font-size") * 0.56
+            left = get("x") + get("dx") - wide * {"middle": 0.5, "end": 1}.get(el.get("text-anchor"), 0)
+            box = (left, get("y") - size * 0.9, left + wide, get("y") + size * 0.3)
+        elif tag == "use":  # the flowers of the garden
+            box = (-11, -11, 11, 11)
+        elif tag == "path":
+            pts = outline(el.get("d") or "")
+            if pts and el.get("fill") != "none":
+                box, pts = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), []
+        if box or pts:
+            visit(el, text, ride, [tuple(v * scale + (dx, dy)[i % 2] for i, v in enumerate(box))] if box else [], [(x * scale + dx, y * scale + dy) for x, y in pts])
+        for kid in el:
+            walk(kid, text, dx, dy, scale, ride)
+
+    walk(root, None, 0, 0, 1, None)
+
+
+def marks_of(svg):
+    """Everything in a drawing that has a hover text and stays in its place: [text, boxes, points]."""
+    marks = {}
+
+    def visit(el, text, ride, boxes, points):
+        if text and not ride:
+            b, p = marks.setdefault(text, ([], []))
+            b += boxes
+            p += points
+
+    shapes_of(ElementTree.fromstring(svg), visit)
+    return [(text, *shapes) for text, shapes in marks.items()]
+
+
+def parts_of(svg):
+    """The drawing taken apart: [element, the boxes it can appear in (none: always needed), does it move]."""
+    parts = []
+    animated = set(re.findall(r"\.(\w+)\{[^}]*animation:", svg))
+    for el in ElementTree.fromstring(svg):
+        spots = []
+
+        def visit(shape, text, ride, boxes, points):
+            line = float(shape.get("stroke-width") or 0) / 2 + (14 if shape.tag.endswith("}text") else 1.5)  # text is wider in some fonts
+            for a, b, c, d in boxes + [(x, y, x, y) for x, y in points]:
+                for x, y in ride or [(0, 0)]:
+                    reach = max(abs(v) for v in (a, b, c, d)) if ride else 0  # it may turn on its way
+                    spots.append((x - reach - line, y - reach - line, x + reach + line, y + reach + line) if ride else (a - line, b - line, c + line, d + line))
+
+        shapes_of(el, visit)
+        moves = any("animate" in e.tag or e.get("class") in animated for e in el.iter())
+        pad = 12 if moves else 0
+        parts.append((el, [(a - pad, b - pad, c + pad, d + pad) for a, b, c, d in spots], moves))
+    return parts
+
+
+def plan_windows(svg, months, most):
+    """Decide which hover text belongs to which part of a drawing. Returns columns, rows and [row][start, span, text]."""
+    width, height = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
+    projects = {text.split("\n")[0]: text for text, *_ in marks_of(svg) if not re.search(r"\nCommit \d", text)}
+    real, quiet = {}, {}
+    for text, boxes, points in marks_of(svg):
+        empty = re.match(r"No contributions on \w+, (\w+) \d+, (\d+)$", text)
+        if empty:  # the floor of the skyline tells you about its month
+            text, group = months.get((empty[1], empty[2])), quiet
+        else:
+            text, group = projects.get(text.split("\n")[0], text), real
+        if text:
+            b, p = group.setdefault(text, ([], []))
+            b += boxes
+            p += points
+    if not real:
+        return None
+    centre = {}
+    for text, (boxes, points) in real.items():
+        spots = [((a + c) / 2, (b + d) / 2) for a, b, c, d in boxes] or points
+        big = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]), default=None)
+        centre[text] = ((big[0] + big[2]) / 2, (big[1] + big[3]) / 2) if big else spots[len(spots) // 2]
+
+    def covers(group, x, y, pad):
+        found = None
+        for text, (boxes, points) in group.items():  # the one drawn last is on top
+            if any(a - pad <= x <= c + pad and b - pad <= y <= d + pad for a, b, c, d in boxes) or any(abs(x - q[0]) < 9 and abs(y - q[1]) < 9 for q in points):
+                found = text
+        return found
+
+    for cols, rows in GRIDS:
+        w, h, plan = width / cols, height / rows, []
+        for r in range(rows):
+            line = []
+            for c in range(cols):
+                here = [t for t, (x, y) in centre.items() if c * w <= x < (c + 1) * w and r * h <= y < (r + 1) * h]
+                spots = [((c + i) * w, (r + j) * h) for i in (0.2, 0.5, 0.8) for j in (0.2, 0.5, 0.8)]
+                seen = [t for t in (covers(real, x, y, 2) for x, y in spots) if t]
+                best = max(seen, key=seen.count, default=None)
+                if best and best not in here and seen.count(best) >= (5 if here else 2):
+                    here.append(best)
+                if not here:
+                    seen = [t for t in (covers(quiet, x, y, 0) for x, y in spots[::4]) if t]
+                    here = seen[:1]
+                text = "\n\n".join(here[:3]) + (f"\n\nand {len(here) - 3} more" if len(here) > 3 else "")
+                if line and line[-1][2] == text:
+                    line[-1][1] += 1
+                else:
+                    line.append([c, 1, text])
+            cut = []
+            for start, span, text in line:
+                while span:
+                    k = next(k for k in SPANS if k <= span)
+                    cut.append((start, k, text))
+                    start, span = start + k, span - k
+            plan.append(cut)
+        if sum(map(len, plan)) <= most:
+            break
+    return width, height, cols, rows, plan
+
+
+ASSETS = "./assets/"
+
+
+def windows_allowed():
+    """Ask GitHub to render a sample, and only use windows if everything they need comes back untouched."""
+    global ASSETS
+    raw = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{os.environ.get('GITHUB_REF_NAME') or 'main'}/assets/"
+    for base in (raw, ASSETS):
+        sample = base + "activity-dark.svg#w7"
+        text = (f'<div>\n{SHRINK[0]}\n<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{sample}">'
+                f'<img src="{sample}" width="1.25%" align="top" title="one&#10;two"></picture></p>\n{SHRINK[1]}\n</div>')
+        req = urllib.request.Request("https://api.github.com/markdown", json.dumps({"text": text, "mode": "gfm", "context": os.environ["GITHUB_REPOSITORY"]}).encode(),
+                                     {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "User-Agent": "profile-activity"})
+        with urllib.request.urlopen(req, timeout=30) as res:
+            html = res.read().decode()
+        missing = [part for part in (f'srcset="{sample}"', f'src="{sample}"', 'width="1.25%"', 'align="top"', 'title="one', SHRINK[0]) if part not in html.replace("\n", "")]
+        if not missing:
+            ASSETS = base
+            return True
+        print("::notice title=Hover::GitHub changed " + ", ".join(missing) + ". It returned: " + html[:900].replace("\n", " "))
+    print("::warning title=Hover::GitHub does not allow the hover windows, so the graphs stay whole pictures.")
+    return False
+
+
+def trimmed(el, spots):
+    """An element as text. The dotted brain has thousands of dots, so it only keeps the rows of dots that can be seen."""
+    text = ElementTree.tostring(el, encoding="unicode")
+    place = re.search(r"translate\(([-\d.]+)[ ,]([-\d.]+)\)(?: scale\(([\d.]+)\))?", el.get("transform") or "")
+    if el.get("stroke-dasharray") != "0 1" or not place:
+        return text
+    dx, dy, scale = float(place[1]), float(place[2]), float(place[3] or 1)
+
+    def keep(found):
+        out = ""
+        for run in re.findall(r"M[^M]+", found[1]):
+            x, y, *rest = [float(n) for n in re.findall(r"-?[\d.]+", run)]
+            x, y, long = x * scale + dx, y * scale + dy, (rest[0] if rest else 0) * scale
+            if any(x - 3 < c and x + long + 3 > a and y - 3 < d and y + 3 > b for a, b, c, d in spots):
+                out += run
+        return f' d="{out}"'
+
+    return re.sub(r' d="([^"]*)"', keep, text)
+
+
+def windowed(name, svgs, months):
+    """The files and the README html that show a drawing through windows, or None if everything in it moves."""
+    moving = "<animate" in svgs["dark"] or "animation:" in svgs["dark"]
+    plan = plan_windows(svgs["dark"], months, WINDOWS_MOVING if moving else 260)
+    if not plan:
+        return None
+    width, height, cols, rows, lines = plan
+    w, h, files, n, groups, html = width / cols, height / rows, {}, 0, {}, []
+    parts = {theme: parts_of(svg) for theme, svg in svgs.items()}
+    stamp = hashlib.sha1("".join(svgs.values()).encode()).hexdigest()[:6]  # a new name for a new drawing, so nothing stale is shown
+    meets = lambda boxes, b: not boxes or any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for a in boxes)
+    for r, line in enumerate(lines):
+        out = ""
+        for start, span, text in line:
+            spot = (start * w, r * h, (start + span) * w, (r + 1) * h)
+            alive = any(moves and meets(area, spot) for _, area, moves in parts["dark"])
+            group = f"{span}{'m' if alive else ''}"
+            groups.setdefault(group, (span, []))[1].append((n, spot))
+            dark, light = (f"{ASSETS}{name}-{stamp}-{group}-{t}.svg#w{n}" for t in ("dark", "light"))
+            out += (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">'
+                    f'<img src="{light}" width="{span/cols*99:.3f}%" align="top" alt=""{hover(text)}></picture>')
+            n += 1
+        html.append(out)
+    for theme, pieces in parts.items():
+        for group, (span, spots) in groups.items():  # Safari wants a file to have the shape of its windows, so one file per shape
+            body = "".join(trimmed(el, [spot for _, spot in spots]) for el, area, _ in pieces if any(meets(area, spot) for _, spot in spots))
+            body = re.sub(r"<title>[^<]*</title>", "", body.replace(' xmlns="http://www.w3.org/2000/svg"', ""))
+            views = "".join(f'<view id="w{i}" viewBox="{x:.2f} {y:.2f} {span*w:.2f} {h:.2f}" preserveAspectRatio="xMidYMid slice"/>' for i, (x, y, *_) in spots)
+            files[f"{name}-{stamp}-{group}-{theme}.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {span*w:.2f} {h:.2f}" preserveAspectRatio="xMidYMid slice" font-family="{esc(FONT)}">{body}{views}</svg>\n'
+    return files, f'<div>\n{SHRINK[0]}\n<p align="center">\n' + "<br>\n".join(html) + f"\n</p>\n{SHRINK[1]}\n</div>"
 
 
 def month_labels(cells, year_months):
@@ -1343,11 +1593,10 @@ def by_weekday(cells):
     return list(zip("Mon Tue Wed Thu Fri Sat Sun".split(), week))
 
 
-def build_activity(data, view, work):
+def build_activity(data, view, work, windows=True):
     days, today = {dt.date.fromisoformat(d): n for d, n in data["days"].items()}, dt.date.fromisoformat(data["today"])
     DETAILS.clear()
     DETAILS.update(data.get("details", {}))
-    live = data.get("live", "")  # the hover page, once GitHub Pages is switched on
     span_of = lambda a, b: [(a + dt.timedelta(days=i), days.get(a + dt.timedelta(days=i), 0)) for i in range((b - a).days + 1)]
     last, draw = span_of(first_sunday(today), today), VIEWS[view]
     recent_months, (y, m) = [], (today.year, today.month)
@@ -1376,40 +1625,58 @@ def build_activity(data, view, work):
         for file, svg in files.items():
             (OUT / f"{file}-{name}.svg").write_text(svg, encoding="utf-8")
             wanted.add(f"{file}-{name}.svg")
-    for old in OUT.glob("year-*.svg"):
-        if old.name not in wanted:
-            old.unlink()
-
     best, cur = streaks(data["days"], today)
     top = lambda items: max(items, key=lambda r: r[1])[0]
-    html = ('<p align="center">\n  ' + "\n  ".join([
-        picture("activity", 838, "3D view of my contributions over the last year", about_days("My last year", last), live and live + "#activity"),
+    size = 0
+
+    def graph(name, width, alt, text):
+        """A graph as windows, or as one picture when windows can't be used."""
+        nonlocal size
+        svgs = {theme: (OUT / f"{name}-{theme}.svg").read_text(encoding="utf-8") for theme in THEMES}
+        made = windowed(name, svgs, month_texts) if windows and size < README_LIMIT else None
+        if not made or size + len(made[1]) > README_LIMIT:
+            return '<p align="center">\n  ' + picture(name, width, alt, text) + "\n</p>"
+        size += len(made[1])
+        for file, svg in made[0].items():
+            (OUT / file).write_text(svg, encoding="utf-8")
+            wanted.add(file)
+        return made[1]
+
+    month_texts = {}
+    for y in years:
+        for m in range(1, 13):
+            month_texts[(MONTHS[m - 1], str(y))] = about_month([c for c in span_of(dt.date(y, 1, 1), min(today, dt.date(y, 12, 31))) if c[0].month == m], y, m)
+    html = (graph("activity", 838, "3D view of my contributions over the last year", about_days("My last year", last)) + '\n<p align="center">\n  ' + "\n  ".join([
         picture("streaks", 417, "Total contributions, current streak and longest streak", f"Current streak: {many(cur[0], 'day')}\nLongest streak: {many(best[0], 'day')}, {span(best)}" if best[0] else ""),
         picture("languages", 417, "Languages by public repository", "\n".join(f"{l}: {n}" for l, n in sorted(data["langs"].items(), key=lambda r: (-r[1], r[0])))),
         picture("months", 417, "Contributions by month", f"Busiest month: {top(by_month(months_back, recent_months))}"),
         picture("weekdays", 417, "Contributions by weekday", f"Busiest weekday: {top([(w, n) for w, (_, n) in zip(WEEKDAYS, by_weekday(last))])}")]) + "\n</p>\n"
-        + month_labels(months_back, recent_months) + "\n\n<b>Pick a year</b>\n")
-    for y in years:
-        cells = span_of(dt.date(y, 1, 1), min(today, dt.date(y, 12, 31)))
-        total = sum(n for _, n in cells)
-        html += (f'\n<details>\n<summary><b>{y}</b>, {total:,} contributions{" so far" if y == today.year else ""}</summary>\n<br>\n<p align="center">\n  '
-                 + "\n  ".join([picture(f"year-{y}", 838, f"3D view of my contributions in {y}", about_days(str(y), cells), live and live + f"#year-{y}"),
-                                picture(f"year-{y}-months", 417, f"Contributions by month in {y}"), picture(f"year-{y}-weekdays", 417, f"Contributions by weekday in {y}")])
-                 + "\n</p>\n" + month_labels(cells, [(y, m) for m in range(1, cells[-1][0].month + 1)]) + "\n</details>\n")
-    if live:
-        html += f'\n<b><a href="{live}">Open the live version</a></b> to hover over every single day.\n'
-    page = ROOT / "README.md"
-    readme = fill(page.read_text(encoding="utf-8"), "ACTIVITY", html.rstrip())
-    if "recent" in data:
-        for old in OUT.glob("recent-*.svg"):
-            if old.name not in wanted:
-                old.unlink()
+        + month_labels(months_back, recent_months))
+    contributions = ""
+    if "recent" in data:  # before the years, so it gets its windows first
         recent = data["recent"]
         commits = sum(n for _, n in recent["commits"])
         note = f"{many(commits, 'commit')} to {many(len(recent['commits']), 'public project')}"
         text = f"The last {WINDOW} days\n{note}" + (f"\n{many(recent['private'], 'private contribution')}" if recent["private"] else "")
-        readme = fill(readme, "CONTRIBUTIONS", '<p align="center">\n  ' + "\n  ".join(picture(f, w, alt, text, live and live + "#recent") for f, (_, w, alt) in cards.items()) + "\n</p>\n"
-                      + project_labels(recent) + "\n" + fold("Every project", f"{note} in the last {WINDOW} days", project_table(recent)) + fold("Day by day", "what I did and when", day_table(days, today)).rstrip())
+        contributions = (graph(*[(f, w, alt, text) for f, (_, w, alt) in cards.items()][0]) if len(cards) == 1
+                         else '<p align="center">\n  ' + "\n  ".join(picture(f, w, alt, text) for f, (_, w, alt) in cards.items()) + "\n</p>")
+        contributions += "\n" + project_labels(recent) + "\n" + fold("Every project", f"{note} in the last {WINDOW} days", project_table(recent)) + fold("Day by day", "what I did and when", day_table(days, today)).rstrip()
+    html += "\n\n<b>Pick a year</b>\n"
+    for y in years:
+        cells = span_of(dt.date(y, 1, 1), min(today, dt.date(y, 12, 31)))
+        total = sum(n for _, n in cells)
+        html += (f'\n<details>\n<summary><b>{y}</b>, {total:,} contributions{" so far" if y == today.year else ""}</summary>\n<br>\n'
+                 + graph(f"year-{y}", 838, f"3D view of my contributions in {y}", about_days(str(y), cells)) + '\n<p align="center">\n  '
+                 + "\n  ".join([picture(f"year-{y}-months", 417, f"Contributions by month in {y}"), picture(f"year-{y}-weekdays", 417, f"Contributions by weekday in {y}")])
+                 + "\n</p>\n" + month_labels(cells, [(y, m) for m in range(1, cells[-1][0].month + 1)]) + "\n</details>\n")
+    page = ROOT / "README.md"
+    readme = fill(page.read_text(encoding="utf-8"), "ACTIVITY", html.rstrip())
+    if "recent" in data:
+        readme = fill(readme, "CONTRIBUTIONS", contributions)
+    for old in OUT.glob("*.svg"):  # drawings of earlier days and styles
+        part = re.match(r"(activity|year|recent)-", old.name)
+        if part and old.name not in wanted and (part[1] != "recent" or "recent" in data):
+            old.unlink()
     (OUT / "live.json").write_text(json.dumps({  # tells docs/index.html what there is to show
         "today": data["today"], "years": [[y, sum(n for d, n in days.items() if d.year == y)] for y in years], "last": sum(n for _, n in last),
         "header": json.loads((ROOT / "profile.json").read_text(encoding="utf-8")).get("header", "brain"), "recent": list(cards) if "recent" in data else [],
@@ -1424,9 +1691,13 @@ if __name__ == "__main__":
     settings = build_page()
     try:
         if "--data" in sys.argv:
-            data = json.loads(Path(sys.argv[sys.argv.index("--data") + 1]).read_text())
+            data, windows = json.loads(Path(sys.argv[sys.argv.index("--data") + 1]).read_text()), "--whole" not in sys.argv
         else:
-            data = fetch(os.environ.get("LOGIN", "Aman-Solo"))
-        build_activity(data, settings["activity"], settings["contributions"])
+            data, windows = fetch(os.environ.get("LOGIN", "Aman-Solo")), False
+            try:
+                windows = settings.get("hover", "on") != "off" and windows_allowed()
+            except (OSError, KeyError, ValueError) as e:
+                print(f"::warning title=Hover::Could not ask GitHub about windows ({e}), so the graphs stay whole pictures.")
+        build_activity(data, settings["activity"], settings["contributions"], windows)
     except (OSError, RuntimeError, KeyError, TypeError, ValueError) as e:
         print(f"::warning title=Activity graphs::Kept the old graphs because GitHub's data could not be read ({e}).")
