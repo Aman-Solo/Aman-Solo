@@ -1,0 +1,52 @@
+name: Update profile
+
+on:
+  workflow_dispatch: # the "Run workflow" button in the Actions tab
+    inputs:
+      header:
+        description: Header
+        type: choice
+        default: keep the current one
+        options: [keep the current one, brain, columns, name, dna, sphere, orbit, quiet-brain, layers, raised, clean, nameplate, terminal, split, pulse, gyroscope, atom, tesseract, helix, neurons, keycaps, podium, ribbon, engraved, monogram, attractor, two-scripts, flipboard, cradle, mobius, impossible, isometric, shadow, crystal, room]
+      activity:
+        description: GitHub activity style
+        type: choice
+        default: keep the current one
+        options: [keep the current one, skyline, brain, planets, carousel, spring, mountains, galaxy, garden, dna, neuron, radar, fireworks, bookshelf]
+      contributions:
+        description: Contribution activity style
+        type: choice
+        default: keep the current one
+        options: [keep the current one, cubes, towers, rockets, constellations, metro, synapses]
+  push:
+    paths:
+      - profile.json
+      - engine/**
+      - .github/**
+  schedule:
+    - cron: "17 * * * *" # looks for new activity every hour
+
+permissions:
+  contents: write
+
+concurrency: profile
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build header, projects and graphs
+        run: python3 engine/profile.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOGIN: ${{ github.repository_owner }}
+          HEADER: ${{ inputs.header }}
+          ACTIVITY: ${{ inputs.activity }}
+          CONTRIBUTIONS: ${{ inputs.contributions }}
+      - name: Save what changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md profile.json assets
+          git diff --cached --quiet || (git commit -m "Update profile" && git push)
