@@ -1,0 +1,21 @@
+{
+ "today": "2026-12-23",
+ "years": [
+  [
+   2026,
+   157
+  ],
+  [
+   2025,
+   101
+  ]
+ ],
+ "last": 163,
+ "header": "brain",
+ "recent": [
+  "recent-1",
+  "recent-2"
+ ],
+ "projects": "<table>\n<tr><th>Project</th><th>Commits</th><th>Started</th><th>Last commit</th><th>Language</th></tr>\n<tr><td><a href=\"https://github.com/Aman-Solo/EV-Spare-Parts-Import-Prioritization\">EV-Spare-Parts-Import-Prioritization</a></td><td>14</td><td>Nov 17</td><td>Nov 19</td><td>HTML</td></tr>\n<tr><td><a href=\"https://github.com/Aman-Solo/ML-Advanced-Supervised-Learning\">ML-Advanced-Supervised-Learning</a></td><td>7</td><td>Dec 4</td><td>Dec 6</td><td>Jupyter Notebook</td></tr>\n<tr><td><a href=\"https://github.com/Aman-Solo/ML-Big-Data-Lab1\">ML-Big-Data-Lab1</a></td><td>3</td><td>Nov 11</td><td>Nov 11</td><td>Jupyter Notebook</td></tr>\n<tr><td><a href=\"https://github.com/Aman-Solo/hopfield-graded-network-numpy\">hopfield-graded-network-numpy</a></td><td>2</td><td>Dec 21</td><td>Dec 21</td><td>Python</td></tr>\n<tr><td><a href=\"https://github.com/Aman-Solo/ML-Big-Data-Lab2\">ML-Big-Data-Lab2</a></td><td>1</td><td>Nov 15</td><td>Nov 15</td><td></td></tr>\n<tr><td><a href=\"https://github.com/Aman-Solo/hopfield-network-numpy\">hopfield-network-numpy</a></td><td>1</td><td>Dec 5</td><td>Dec 5</td><td>Python</td></tr>\n<tr><td>Private work</td><td>17 contributions</td><td></td><td>Dec 22</td><td></td></tr>\n</table>",
+ "days": "<table>\n<tr><th>Day</th><th>Total</th><th>What I did</th></tr>\n<tr><td>Tue, Dec 22</td><td>1</td><td>Private or other work</td></tr>\n<tr><td>Mon, Dec 21</td><td>9</td><td>1 commit to hopfield-graded-network-numpy<br>Created hopfield-graded-network-numpy<br>7 in private or other work</td></tr>\n<tr><td>Sat, Dec 19</td><td>4</td><td>Private or other work</td></tr>\n<tr><td>Fri, Dec 18</td><td>4</td><td>Private or other work</td></tr>\n<tr><td>Thu, Dec 17</td><td>1</td><td>Private or other work</td></tr>\n<tr><td>Sun, Dec 6</td><td>1</td><td>1 commit to ML-Advanced-Supervised-Learning</td></tr>\n<tr><td>Sat, Dec 5</td><td>4</td><td>1 commit to ML-Advanced-Supervised-Learning<br>1 commit to hopfield-network-numpy<br>1 commit to hopfield-graded-network-numpy<br>Created hopfield-network-numpy</td></tr>\n<tr><td>Fri, Dec 4</td><td>7</td><td>5 commits to ML-Advanced-Supervised-Learning<br>Created ML-Advanced-Supervised-Learning<br>1 in private or other work</td></tr>\n<tr><td>Sun, Nov 22</td><td>2</td><td>Private or other work</td></tr>\n<tr><td>Thu, Nov 19</td><td>3</td><td>3 commits to EV-Spare-Parts-Import-Prioritization</td></tr>\n<tr><td>Wed, Nov 18</td><td>9</td><td>9 commits to EV-Spare-Parts-Import-Prioritization</td></tr>\n<tr><td>Tue, Nov 17</td><td>3</td><td>2 commits to EV-Spare-Parts-Import-Prioritization<br>Created EV-Spare-Parts-Import-Prioritization</td></tr>\n<tr><td>Sun, Nov 15</td><td>2</td><td>1 commit to ML-Big-Data-Lab2<br>Created ML-Big-Data-Lab2</td></tr>\n<tr><td>Wed, Nov 11</td><td>4</td><td>3 commits to ML-Big-Data-Lab1<br>Created ML-Big-Data-Lab1</td></tr>\n</table>"
+}

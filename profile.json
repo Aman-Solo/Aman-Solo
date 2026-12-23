@@ -1,0 +1,50 @@
+{
+  "header": "brain",
+  "activity": "skyline",
+  "contributions": "cubes",
+
+  "projects": [
+    {
+      "title": "Hopfield Memory Networks",
+      "url": "https://github.com/Aman-Solo/hopfield-graded-network-numpy",
+      "text": "Brain-inspired associative memory built from two classic papers. Damaged patterns come back whole.",
+      "tags": ["Python", "NumPy", "pytest"]
+    },
+    {
+      "title": "EV Spare-Parts Prioritization",
+      "url": "https://github.com/Aman-Solo/EV-Spare-Parts-Import-Prioritization",
+      "text": "An explainable scoring model that ranks which electric-vehicle parts an Ethiopian importer should stock first.",
+      "tags": ["Python", "Pandas", "Jupyter"]
+    },
+    {
+      "title": "MiniGit",
+      "url": "https://github.com/Aman-Solo/MiniGit-",
+      "text": "A version-control system from scratch, with branches, line-level diff and three-way merge.",
+      "tags": ["C++17", "CMake"]
+    },
+    {
+      "title": "Abyssinia Digital Library",
+      "url": "https://github.com/Aman-Solo/Abysinia-Digital-Library",
+      "text": "A full-stack library for educational and heritage materials, with uploads, quizzes and admin approval.",
+      "tags": ["React", "Node.js", "SQLite"]
+    },
+    {
+      "title": "Cultural Heritage Preservation App",
+      "url": "https://github.com/fikeryohannesdessie/learning_hub",
+      "text": "A mobile archive for documents, images, audio and video, built in a team of five.",
+      "tags": ["Flutter", "Dart", "REST API"]
+    },
+    {
+      "title": "MiniPaint",
+      "url": "https://github.com/Aman-Solo/MiniPaint---Vector-Drawing-Application",
+      "text": "A 2D vector editor for drawing, moving, scaling and rotating shapes, built in a team of five.",
+      "tags": ["C++", "OpenGL"]
+    },
+    {
+      "title": "Maze Generator and Solver",
+      "url": "https://github.com/Aman-Solo/Graphics",
+      "text": "Carves random mazes with depth-first search, then animates a solver finding its way out.",
+      "tags": ["Python", "OpenGL"]
+    }
+  ]
+}
