@@ -2,7 +2,7 @@
      To hover over every block: Settings, Pages, choose branch main and folder /docs, Save. The graphs then link to that live page. -->
 <!-- HEADER:START -->
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/header-two-scripts-dark.svg"><img src="./assets/header-two-scripts-light.svg" width="838" alt="Amanuel Solomon, AI Engineer at iCog Labs"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/header-orbit-dark.svg"><img src="./assets/header-orbit-light.svg" width="838" alt="Amanuel Solomon, AI Engineer at iCog Labs"></picture>
 </p>
 <!-- HEADER:END -->
 
