@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 440" width="420" height="440" role="img" aria-label="Last 60 days: EV-Spare-Parts-Import-Prioritization 14, ML-Advanced-Supervised-Learning 7, ML-Big-Data-Lab1 3, hopfield-graded-network-numpy 2, ML-Big-Data-Lab2 1, hopfield-network-numpy 1, Private contributions 17" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"><path d="M412 1l7 7V440L412 432z" fill="#3557ff"/><path d="M1 432l7 7H420L412 432z" fill="#11142d"/><rect x="1" y="1" width="411" height="431" fill="#ffffff" stroke="#11142d" stroke-width="1.5"/><style>.c{animation:hop 7s ease-in-out infinite}@keyframes hop{0%,7%,100%{transform:none}3.5%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.c{animation:none}}</style><text x="24" y="38" font-size="18" font-weight="700" fill="#0b0e24" text-anchor="start">What I've been building</text><text x="24" y="60" font-size="13" font-weight="400" fill="#454c6b" text-anchor="start">Last 60 days, one cube per commit</text><g><title>EV-Spare-Parts-Import-Prioritization
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 440" width="420" height="440" role="img" aria-label="Last 60 days: EV-Spare-Parts-Import-Prioritization 14, ML-Advanced-Supervised-Learning 7, ML-Big-Data-Lab1 3, hopfield-graded-network-numpy 2, ML-Big-Data-Lab2 1, hopfield-network-numpy 1, Private contributions 16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"><path d="M412 1l7 7V440L412 432z" fill="#3557ff"/><path d="M1 432l7 7H420L412 432z" fill="#11142d"/><rect x="1" y="1" width="411" height="431" fill="#ffffff" stroke="#11142d" stroke-width="1.5"/><style>.c{animation:hop 7s ease-in-out infinite}@keyframes hop{0%,7%,100%{transform:none}3.5%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.c{animation:none}}</style><text x="24" y="38" font-size="18" font-weight="700" fill="#0b0e24" text-anchor="start">What I've been building</text><text x="24" y="60" font-size="13" font-weight="400" fill="#454c6b" text-anchor="start">Last 60 days, one cube per commit</text><g><title>EV-Spare-Parts-Import-Prioritization
 14 commits in the last 60 days
 Started Nov 17, last commit Nov 19
 Busiest day: Nov 18, with 9
 Mostly HTML
 An individual data project that ranks EV spare parts
-for a new Ethiopian importer.</title><rect x="18" y="78" width="378" height="46" fill="transparent"/><text x="24" y="94" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">EV-Spare-Parts-Import-Prioritizat…</text><text x="390" y="94" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">14</text></g><g class="c" style="animation-delay:0.00s"><title>EV-Spare-Parts-Import-Prioritization
+for a new Ethiopian importer. It evaluates BYD Yuan</title><rect x="18" y="78" width="378" height="46" fill="transparent"/><text x="24" y="94" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">EV-Spare-Parts-Import-Prioritizat…</text><text x="390" y="94" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">14</text></g><g class="c" style="animation-delay:0.00s"><title>EV-Spare-Parts-Import-Prioritization
 Commit 1 of 14, on Tuesday, Nov 17</title><path d="M36 108l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M24 108l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="24" y="108" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:0.09s"><title>EV-Spare-Parts-Import-Prioritization
 Commit 2 of 14, on Tuesday, Nov 17</title><path d="M53 108l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M41 108l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="41" y="108" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:0.18s"><title>EV-Spare-Parts-Import-Prioritization
 Commit 3 of 14, on Wednesday, Nov 18</title><path d="M70 108l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M58 108l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="58" y="108" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:0.27s"><title>EV-Spare-Parts-Import-Prioritization
@@ -22,7 +22,9 @@ Commit 14 of 14, on Thursday, Nov 19</title><path d="M257 108l4 -4v12l-4 4z" fil
 7 commits in the last 60 days
 Started Dec 4, last commit Dec 6
 Busiest day: Dec 4, with 5
-Mostly Jupyter Notebook</title><rect x="18" y="126" width="378" height="46" fill="transparent"/><text x="24" y="142" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">ML-Advanced-Supervised-Learning</text><text x="390" y="142" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">7</text></g><g class="c" style="animation-delay:0.35s"><title>ML-Advanced-Supervised-Learning
+Mostly Jupyter Notebook
+Derivations, Algorithms from Scratch and Critical
+Analysis</title><rect x="18" y="126" width="378" height="46" fill="transparent"/><text x="24" y="142" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">ML-Advanced-Supervised-Learning</text><text x="390" y="142" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">7</text></g><g class="c" style="animation-delay:0.35s"><title>ML-Advanced-Supervised-Learning
 Commit 1 of 7, on Friday, Dec 4</title><path d="M36 156l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M24 156l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="24" y="156" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:0.44s"><title>ML-Advanced-Supervised-Learning
 Commit 2 of 7, on Friday, Dec 4</title><path d="M53 156l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M41 156l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="41" y="156" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:0.53s"><title>ML-Advanced-Supervised-Learning
 Commit 3 of 7, on Friday, Dec 4</title><path d="M70 156l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M58 156l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="58" y="156" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:0.62s"><title>ML-Advanced-Supervised-Learning
@@ -38,7 +40,9 @@ Commit 2 of 3, on Wednesday, Nov 11</title><path d="M53 204l4 -4v12l-4 4z" fill=
 Commit 3 of 3, on Wednesday, Nov 11</title><path d="M70 204l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M58 204l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="58" y="204" width="12" height="12" fill="#2446e8"/></g><g><title>hopfield-graded-network-numpy
 2 commits in the last 60 days
 Started Dec 21, last commit Dec 21
-Mostly Python</title><rect x="18" y="222" width="378" height="46" fill="transparent"/><text x="24" y="238" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">hopfield-graded-network-numpy</text><text x="390" y="238" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">2</text></g><g class="c" style="animation-delay:1.05s"><title>hopfield-graded-network-numpy
+Mostly Python
+From-scratch NumPy implementation of Hopfield's 1984
+graded-response (continuous) network, built on the</title><rect x="18" y="222" width="378" height="46" fill="transparent"/><text x="24" y="238" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">hopfield-graded-network-numpy</text><text x="390" y="238" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">2</text></g><g class="c" style="animation-delay:1.05s"><title>hopfield-graded-network-numpy
 Commit 1 of 2, on Saturday, Dec 5</title><path d="M36 252l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M24 252l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="24" y="252" width="12" height="12" fill="#2446e8"/></g><g class="c" style="animation-delay:1.14s"><title>hopfield-graded-network-numpy
 Commit 2 of 2, on Monday, Dec 21</title><path d="M53 252l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M41 252l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="41" y="252" width="12" height="12" fill="#2446e8"/></g><g><title>ML-Big-Data-Lab2
 1 commit in the last 60 days
@@ -46,41 +50,41 @@ Started Nov 15, last commit Nov 15</title><rect x="18" y="270" width="378" heigh
 Commit 1 of 1, on Sunday, Nov 15</title><path d="M36 300l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M24 300l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="24" y="300" width="12" height="12" fill="#2446e8"/></g><g><title>hopfield-network-numpy
 1 commit in the last 60 days
 Started Dec 5, last commit Dec 5
-Mostly Python</title><rect x="18" y="318" width="378" height="46" fill="transparent"/><text x="24" y="334" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">hopfield-network-numpy</text><text x="390" y="334" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">1</text></g><g class="c" style="animation-delay:1.75s"><title>hopfield-network-numpy
+Mostly Python
+Classical Hopfield network (Hopfield, 1982)
+implemented from scratch in NumPy, with tests and</title><rect x="18" y="318" width="378" height="46" fill="transparent"/><text x="24" y="334" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">hopfield-network-numpy</text><text x="390" y="334" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">1</text></g><g class="c" style="animation-delay:1.75s"><title>hopfield-network-numpy
 Commit 1 of 1, on Saturday, Dec 5</title><path d="M36 348l4 -4v12l-4 4z" fill="#0f1f8a"/><path d="M24 348l4 -4h12l-4 4z" fill="#7d95ff"/><rect x="24" y="348" width="12" height="12" fill="#2446e8"/></g><g><title>Private work
-17 contributions in the last 60 days
-Latest on Dec 22</title><rect x="18" y="366" width="378" height="46" fill="transparent"/><text x="24" y="382" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">Private contributions</text><text x="390" y="382" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">17</text></g><g class="c" style="animation-delay:2.10s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
+Latest on Dec 22</title><rect x="18" y="366" width="378" height="46" fill="transparent"/><text x="24" y="382" font-size="13.8" font-weight="600" fill="#0b0e24" text-anchor="start">Private contributions</text><text x="390" y="382" font-size="14.5" font-weight="700" fill="#0b0e24" text-anchor="end">16</text></g><g class="c" style="animation-delay:2.10s"><title>Private work
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M36 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M24 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="24" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.19s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M53 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M41 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="41" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.28s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M70 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M58 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="58" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.37s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M87 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M75 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="75" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.46s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M104 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M92 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="92" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.55s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M121 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M109 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="109" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.64s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M138 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M126 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="126" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.73s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M155 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M143 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="143" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.82s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M172 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M160 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="160" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:2.91s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M189 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M177 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="177" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.00s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M206 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M194 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="194" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.09s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M223 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M211 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="211" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.18s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M240 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M228 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="228" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.27s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M257 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M245 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="245" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.36s"><title>Private work
-17 contributions in the last 60 days
+16 contributions in the last 60 days
 Latest on Dec 22</title><path d="M274 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M262 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="262" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.45s"><title>Private work
-17 contributions in the last 60 days
-Latest on Dec 22</title><path d="M291 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M279 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="279" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g><g class="c" style="animation-delay:3.54s"><title>Private work
-17 contributions in the last 60 days
-Latest on Dec 22</title><path d="M308 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M296 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="296" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g></svg>
+16 contributions in the last 60 days
+Latest on Dec 22</title><path d="M291 396l4 -4v12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><path d="M279 396l4 -4h12l-4 4z" fill="none" stroke="#7a22e6" stroke-width="1.3"/><rect x="279" y="396" width="12" height="12" fill="none" stroke="#7a22e6" stroke-width="1.3"/></g></svg>
