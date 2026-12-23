@@ -38,7 +38,9 @@
 
 <!-- ACTIVITY:START -->
 <p align="center">
-  <a href="https://aman-solo.github.io/Aman-Solo/#activity"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg"><img src="./assets/activity-light.svg" width="838" alt="3D view of my contributions over the last year" title="My last year&#10;162 contributions on 37 active days&#10;Best day: May 23, with 25&#10;27 commits to learning_hub&#10;15 commits to Graphics&#10;14 commits to EV-Spare-Parts-Import-Prioritization&#10;8 commits to Amanuel-Solomon-UGR-0540-16"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg"><img src="./assets/activity-light.svg" width="838" alt="3D view of my contributions over the last year" title="My last year&#10;162 contributions on 37 active days&#10;Best day: May 23, with 25&#10;27 commits to learning_hub&#10;15 commits to Graphics&#10;14 commits to EV-Spare-Parts-Import-Prioritization&#10;8 commits to Amanuel-Solomon-UGR-0540-16"></picture>
+</p>
+<p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/streaks-dark.svg"><img src="./assets/streaks-light.svg" width="417" alt="Total contributions, current streak and longest streak" title="Current streak: 2 days&#10;Longest streak: 28 days, Oct 18 to Nov 14"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/languages-dark.svg"><img src="./assets/languages-light.svg" width="417" alt="Languages by public repository" title="C++: 6&#10;JavaScript: 5&#10;Python: 5&#10;Jupyter Notebook: 2&#10;HTML: 1"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/months-dark.svg"><img src="./assets/months-light.svg" width="417" alt="Contributions by month" title="Busiest month: May"></picture>
@@ -65,7 +67,9 @@
 <summary><b>2026</b>, 156 contributions so far</summary>
 <br>
 <p align="center">
-  <a href="https://aman-solo.github.io/Aman-Solo/#year-2026"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2026-dark.svg"><img src="./assets/year-2026-light.svg" width="838" alt="3D view of my contributions in 2026" title="2026&#10;156 contributions on 34 active days&#10;Best day: May 23, with 25&#10;27 commits to learning_hub&#10;15 commits to Graphics&#10;14 commits to EV-Spare-Parts-Import-Prioritization&#10;8 commits to Amanuel-Solomon-UGR-0540-16"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2026-dark.svg"><img src="./assets/year-2026-light.svg" width="838" alt="3D view of my contributions in 2026" title="2026&#10;156 contributions on 34 active days&#10;Best day: May 23, with 25&#10;27 commits to learning_hub&#10;15 commits to Graphics&#10;14 commits to EV-Spare-Parts-Import-Prioritization&#10;8 commits to Amanuel-Solomon-UGR-0540-16"></picture>
+</p>
+<p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2026-months-dark.svg"><img src="./assets/year-2026-months-light.svg" width="417" alt="Contributions by month in 2026"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2026-weekdays-dark.svg"><img src="./assets/year-2026-weekdays-light.svg" width="417" alt="Contributions by weekday in 2026"></picture>
 </p>
@@ -89,7 +93,9 @@
 <summary><b>2025</b>, 101 contributions</summary>
 <br>
 <p align="center">
-  <a href="https://aman-solo.github.io/Aman-Solo/#year-2025"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2025-dark.svg"><img src="./assets/year-2025-light.svg" width="838" alt="3D view of my contributions in 2025" title="2025&#10;101 contributions on 51 active days&#10;Best day: Oct 28, with 6&#10;92 commits to web-dev-journey&#10;2 commits to DSA-LAB&#10;2 commits to MiniGit-Project&#10;1 commit to Task-Manager"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2025-dark.svg"><img src="./assets/year-2025-light.svg" width="838" alt="3D view of my contributions in 2025" title="2025&#10;101 contributions on 51 active days&#10;Best day: Oct 28, with 6&#10;92 commits to web-dev-journey&#10;2 commits to DSA-LAB&#10;2 commits to MiniGit-Project&#10;1 commit to Task-Manager"></picture>
+</p>
+<p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2025-months-dark.svg"><img src="./assets/year-2025-months-light.svg" width="417" alt="Contributions by month in 2025"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/year-2025-weekdays-dark.svg"><img src="./assets/year-2025-weekdays-light.svg" width="417" alt="Contributions by weekday in 2025"></picture>
 </p>
@@ -108,15 +114,13 @@
   <kbd title="December 2025&#10;14 contributions on 6 active days&#10;Best day: Dec 20, with 5&#10;14 commits to web-dev-journey">Dec</kbd>
 </p>
 </details>
-
-<b><a href="https://aman-solo.github.io/Aman-Solo/">Open the live version</a></b> to hover over every single day.
 <!-- ACTIVITY:END -->
 
 ## Contribution activity
 
 <!-- CONTRIBUTIONS:START -->
 <p align="center">
-  <a href="https://aman-solo.github.io/Aman-Solo/#recent"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/recent-1-dark.svg"><img src="./assets/recent-1-light.svg" width="838" alt="My brain sending signals to my recent projects, one per commit" title="The last 60 days&#10;28 commits to 6 public projects&#10;16 private contributions"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/recent-1-dark.svg"><img src="./assets/recent-1-light.svg" width="838" alt="My brain sending signals to my recent projects, one per commit" title="The last 60 days&#10;28 commits to 6 public projects&#10;16 private contributions"></picture>
 </p>
 <p align="center">
   <a href="https://github.com/Aman-Solo/EV-Spare-Parts-Import-Prioritization" title="EV-Spare-Parts-Import-Prioritization&#10;14 commits in the last 60 days&#10;Started Nov 17, last commit Nov 19&#10;Busiest day: Nov 18, with 9&#10;Mostly HTML&#10;An individual data project that ranks EV spare parts&#10;for a new Ethiopian importer. It evaluates BYD Yuan"><kbd>EV-Spare-Parts-Import-Pri… <b>14</b></kbd></a>
