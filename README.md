@@ -1,14 +1,15 @@
-<!-- To change the header or the projects, edit profile.json. This part is filled in for you.
-     To hover over every block: Settings, Pages, choose branch main and folder /docs, Save. The graphs then link to that live page. -->
+<!-- You can edit the words on this page right here, except between the START and END lines. Those parts are filled in for you.
+     To change the header style, the graph styles or the projects, edit profile.json. -->
 <!-- HEADER:START -->
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/header-two-scripts-dark.svg"><img src="./assets/header-two-scripts-light.svg" width="838" alt="Amanuel Solomon, AI Engineer at iCog Labs"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/header-two-scripts-dark.svg"><img src="./assets/header-two-scripts-light.svg" width="838" alt="Amanuel Solomon, AI &amp; Software Engineer"></picture>
 </p>
 <!-- HEADER:END -->
 
 <p align="center">
-  I'm an AI engineer at <b>iCog Labs</b>, exploring the human brain, cognitive memory and artificial general intelligence.<br>
+  I'm a <b>software engineer focused mainly on AI</b>, exploring AGI, cognitive memory and the human brain.<br>
   I also build full-stack, mobile and systems software.<br>
+  I study and implement cybersecurity and system design.<br>
   BSc Software Engineering, Addis Ababa University, class of 2027.
 </p>
 
@@ -20,10 +21,10 @@
 
 ## What I work on
 
-- **The human brain:** exploring human biology, mostly how the brain learns and remembers, to help build AGI
-- **Cognitive memory:** networks that store what they learn and recall it from partial or noisy input
-- **Artificial general intelligence:** how memory, learning and reasoning can work together in one system
 - **Software engineering:** backends, APIs and system design that turn ideas into working products
+- **Artificial general intelligence:** how memory, learning and reasoning can work together in one system
+- **Cognitive memory:** networks that store what they learn and recall it from partial or noisy input
+- **The human brain:** exploring human biology, mostly how the brain learns and remembers, to help build AGI
 
 ## Tech stack
 

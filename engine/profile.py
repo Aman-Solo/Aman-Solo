@@ -1575,7 +1575,7 @@ def build_page():
         (OUT / "spacer.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="417" height="1"/>\n', encoding="utf-8")
 
     readme = page.read_text(encoding="utf-8")
-    readme = fill(readme, "HEADER", '<p align="center">\n  ' + picture(header, 838, "Amanuel Solomon, AI Engineer at iCog Labs") + "\n</p>")
+    readme = fill(readme, "HEADER", '<p align="center">\n  ' + picture(header, 838, "Amanuel Solomon, AI & Software Engineer") + "\n</p>")
     readme = fill(readme, "PROJECTS", '<p align="center">\n' + "\n".join(cards) + "\n</p>")
     page.write_text(readme, encoding="utf-8")
     print(f"Header: {config['header']}. Activity: {config['activity']}. Contributions: {config['contributions']}. Projects: {len(used)}.")
