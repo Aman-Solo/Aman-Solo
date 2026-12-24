@@ -1,8 +1,15 @@
 {
+  "stack": "panels",
   "header": "two-scripts",
   "activity": "skyline",
   "contributions": "synapses",
 
+  "tech": [
+    {"name": "AI and data", "items": ["Python", "NumPy", "Pandas", "Jupyter", "pytest"]},
+    {"name": "Languages", "items": ["C++", "Java", "JavaScript", "TypeScript", "Dart"]},
+    {"name": "Web and mobile", "items": ["React", "Node.js", "Express", "Flutter", "Tailwind CSS"]},
+    {"name": "Databases and tools", "items": ["PostgreSQL", "SQLite", "Git", "GitHub", "OpenGL"]}
+  ],
   "projects": [
     {
       "title": "Hopfield Memory Networks",
