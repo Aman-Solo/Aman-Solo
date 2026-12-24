@@ -24,7 +24,7 @@ on:
       - engine/**
       - .github/**
   schedule:
-    - cron: "17 * * * *" # looks for new activity every hour
+    - cron: "7,22,37,52 * * * *" # looks for new activity every hour
 
 permissions:
   contents: write
