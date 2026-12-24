@@ -1,11 +1,13 @@
 """Builds the profile page: header, project cards and GitHub activity graphs.
 
-You never need to edit this file. Change profile.json (header, activity style
-and projects), or pick a header and activity style from the "Run workflow" button in the Actions tab.
+You never need to edit this file. Change profile.json (header, styles, tech stack
+and projects), or pick the styles from the "Run workflow" button in the Actions tab.
 
 Runs in GitHub Actions (see workflows/profile.yml) with the built-in token and
 only the Python standard library. If GitHub's data can't be fetched, the header
 and projects are still updated and the last good graphs stay in place.
+
+The tech stack is drawn by stack.py, next to this file.
 
 Local use:  python engine/profile.py --data data.json
 """
@@ -22,6 +24,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stack  # noqa: E402
 
 ElementTree.register_namespace("", "http://www.w3.org/2000/svg")
 
@@ -1204,6 +1209,9 @@ def picture(name, width, alt, text=""):
 # goes on the page as many small windows onto the same drawing, side by side without a gap, and
 # every window has a hover text of its own. Together they look exactly like the one picture.
 # <sub> is there because GitHub gives it no line height, which lets the rows touch.
+# Phones have nothing to hover with, and zooming in there shows thin lines between the windows. So on
+# a phone or tablet every window becomes an empty picture without height, and one whole picture
+# in front of them, which is the empty one on a computer, shows the graph instead.
 
 PAGE, WIDE = 846, 840  # a README is 846 pixels wide on GitHub, and a graph fills 840 of them
 GRIDS = [(12, 24), (14, 26), (15, 30), (20, 30), (20, 36), (24, 40), (28, 44), (30, 54), (35, 60), (42, 72)]  # window sizes in whole pixels, finest first
@@ -1212,10 +1220,36 @@ WINDOWS_MOVING = int(os.environ.get("MOVING", 60))
 README_LIMIT = 430_000  # GitHub cuts a README off at 500 KiB
 
 
+def arc_points(x, y, rx, ry, tilt, large, sweep, nx, ny):
+    """The points along an arc of an ellipse, end included."""
+    rx, ry, c, s = abs(rx), abs(ry), math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    if not rx or not ry or (x, y) == (nx, ny):
+        return [(nx, ny)]
+    ax, ay = (c * (x - nx) + s * (y - ny)) / 2, (c * (y - ny) - s * (x - nx)) / 2
+    grow = max(1, math.sqrt((ax / rx) ** 2 + (ay / ry) ** 2))
+    rx, ry = rx * grow, ry * grow
+    k = math.sqrt(max(0, 1 / ((ax / rx) ** 2 + (ay / ry) ** 2) - 1)) * (1 if large != sweep else -1)
+    ux, uy = k * rx * ay / ry, -k * ry * ax / rx
+    a, b = math.atan2((ay - uy) / ry, (ax - ux) / rx), math.atan2((-ay - uy) / ry, (-ax - ux) / rx)
+    turn = (b - a) % (2 * math.pi) - (0 if sweep else 2 * math.pi)
+    cx, cy, steps = c * ux - s * uy + (x + nx) / 2, s * ux + c * uy + (y + ny) / 2, max(2, int(abs(turn) * max(rx, ry) / 9), int(abs(turn) * 4))
+    ring = [(rx * math.cos(a + turn * i / steps), ry * math.sin(a + turn * i / steps)) for i in range(1, steps)]
+    return [(cx + c * px - s * py, cy + s * px + c * py) for px, py in ring] + [(nx, ny)]
+
+
 def outline(d):
     """The points along a path."""
-    pts, x, y, x0, y0, cmd = [], 0.0, 0.0, 0.0, 0.0, ""
-    tokens = re.findall(r"[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?", d)
+    pts, x, y, x0, y0, cmd, arc = [], 0.0, 0.0, 0.0, 0.0, "", None
+    last = (0.0, 0.0)
+    tokens, at = [], 0
+    while at < len(d):
+        flag = len(tokens) and arc is not None and arc % 7 in (3, 4)  # the two flags of an arc may be glued to what follows
+        found = re.compile(r"[\s,]*([01])" if flag else r"[\s,]*([A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)").match(d, at)
+        if not found:
+            break
+        tokens.append(found[1])
+        at = found.end()
+        arc = (0 if found[1] in "Aa" else None) if found[1].isalpha() else arc + 1 if arc is not None else None
     i, need = 0, {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
     while i < len(tokens):
         if tokens[i].isalpha():
@@ -1233,10 +1267,14 @@ def outline(d):
         else:
             nx, ny = v[-2] + bx, v[-1] + by
             bend = [(v[k] + bx, v[k + 1] + by) for k in range(0, len(v) - 2, 2)] if kind in "CSQ" else []
+            if kind in "ST":  # a smooth join mirrors the bend before it
+                bend = [(2 * x - last[0], 2 * y - last[1])] + bend
         if kind == "M":
             x0, y0 = nx, ny
             pts.append((nx, ny))
             cmd = "l" if rel else "L"
+        elif kind == "A":
+            pts += arc_points(x, y, *v[:5], nx, ny)
         else:
             nodes = [(x, y)] + bend + [(nx, ny)]
             steps = max(1, int(sum(math.dist(p, q) for p, q in zip(nodes, nodes[1:])) / 9))
@@ -1245,7 +1283,7 @@ def outline(d):
                 while len(row) > 1:
                     row = [(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u) for p, q in zip(row, row[1:])]
                 pts.append(row[0])
-        x, y = nx, ny
+        last, x, y = bend[-1] if bend else (nx, ny), nx, ny
     return pts
 
 
@@ -1269,6 +1307,9 @@ def shapes_of(root, visit):
             box = (get("cx") - rx, get("cy") - ry, get("cx") + rx, get("cy") + ry)
         elif tag == "rect":
             box = (get("x"), get("y"), get("x") + get("width"), get("y") + get("height"))
+        elif tag == "line":
+            ys = [get("y1"), get("y2")] + [float(v) for k in el if k.get("attributeName") in ("y1", "y2") for v in k.get("values").split(";")]
+            box = (min(get("x1"), get("x2")), min(ys), max(get("x1"), get("x2")), max(ys))
         elif tag == "text":
             size, wide = get("font-size"), len("".join(el.itertext())) * get("font-size") * 0.56
             left = get("x") + get("dx") - wide * {"middle": 0.5, "end": 1}.get(el.get("text-anchor"), 0)
@@ -1277,7 +1318,11 @@ def shapes_of(root, visit):
             box = (-11, -11, 11, 11)
         elif tag == "path":
             pts = outline(el.get("d") or "")
-            if pts and el.get("fill") != "none":
+            shapes = next((k.get("values") for k in el if k.get("attributeName") == "d"), None)
+            if shapes:  # it changes shape: take the room of all its shapes
+                pts = [p for shape in shapes.split(";") for p in outline(shape)]
+                box, pts = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), []
+            elif pts and el.get("fill") != "none":
                 box, pts = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), []
         if box or pts:
             visit(el, text, ride, [tuple(v * scale + (dx, dy)[i % 2] for i, v in enumerate(box))] if box else [], [(x * scale + dx, y * scale + dy) for x, y in pts])
@@ -1316,6 +1361,21 @@ def parts_of(svg):
                     spots.append((x - reach - line, y - reach - line, x + reach + line, y + reach + line) if ride else (a - line, b - line, c + line, d + line))
 
         shapes_of(el, visit)
+        text = ElementTree.tostring(el, encoding="unicode")
+        for values in re.findall(r'type="translate" values="([^"]*)"', text) + re.findall(r'values="([^"]*)"[^>]* type="translate"', text):  # it slides
+            steps = [[float(v) for v in step.split()] for step in values.split(";")]
+            left, up, right, down = min(0, *(v[0] for v in steps)), min(0, *(v[1] for v in steps)), max(0, *(v[0] for v in steps)), max(0, *(v[1] for v in steps))
+            spots = [(a + left, b + up, c + right, d + down) for a, b, c, d in spots]
+        turn = re.search(r"rotate\([-\d.]+[ ,]([-\d.]+)[ ,]([-\d.]+)\)", text) or re.search(r'type="rotate" values="\S+ (\S+) ([^;"\s]+)', text)
+        if turn and spots:  # it turns round a point
+            x, y = float(turn[1]), float(turn[2])
+            r = max(math.hypot(max(abs(a - x), abs(c - x)), max(abs(b - y), abs(d - y))) for a, b, c, d in spots)
+            spots = [(x - r, y - r, x + r, y + r)]
+        clip = re.search(r'clip-path="url\(#(\w+)\)"', text)
+        room = clip and re.search(rf'<clipPath id="{clip[1]}"><rect x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"', svg)
+        if room:
+            x, y, w, h = map(float, room.groups())
+            spots = [(max(a, x), max(b, y), min(c, x + w), min(d, y + h)) for a, b, c, d in spots if a < x + w and c > x and b < y + h and d > y] or spots
         moves = any("animate" in e.tag or e.get("class") in animated for e in el.iter())
         pad = 12 if moves else 0
         parts.append((el, [(a - pad, b - pad, c + pad, d + pad) for a, b, c, d in spots], moves))
@@ -1387,16 +1447,20 @@ def plan_windows(svg, months, most, rest=""):
 
 
 ASSETS = "./assets/"
+FLAT = "./assets/flat.svg"  # the empty picture: as wide as you like, but without height
+TOUCH, MOUSE = "(hover:none),(max-width:767px)", "(hover:hover) and (min-width:767.01px)"
+PHONES = True  # does GitHub let a picture depend on the screen?
 
 
 def windows_allowed():
     """Ask GitHub to render a sample, and only use windows if everything they need comes back untouched."""
-    global ASSETS
+    global ASSETS, PHONES
     raw = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{os.environ.get('GITHUB_REF_NAME') or 'main'}/assets/"
     for base in (raw, ASSETS):
         sample = base + "activity-dark.svg#w7"
-        text = (f'<div>\n<sub>\n<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{sample}">'
-                f'<img src="{sample}" width="1.25%" title="one&#10;two"></picture></p>\n</sub>\n</div>')
+        text = (f'<div>\n<sub>\n<p align="center"><picture><source media="{TOUCH}" srcset="{FLAT}"><source media="{MOUSE}" srcset="{FLAT}">'
+                f'<source media="(prefers-color-scheme: dark)" srcset="{sample}">'
+                f'<img src="{sample}" align="absmiddle" width="1.25%" title="one&#10;two"></picture></p>\n</sub>\n</div>')
         req = urllib.request.Request("https://api.github.com/markdown", json.dumps({"text": text, "mode": "gfm", "context": os.environ["GITHUB_REPOSITORY"]}).encode(),
                                      {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "User-Agent": "profile-activity"})
         with urllib.request.urlopen(req, timeout=30) as res:
@@ -1404,6 +1468,9 @@ def windows_allowed():
         missing = [part for part in (f'srcset="{sample}"', f'src="{sample}"', 'width="1.25%"', 'title="one', "<sub>") if part not in html.replace("\n", "")]
         if not missing:
             ASSETS = base
+            PHONES = all(part in html for part in (f'media="{TOUCH}"', f'media="{MOUSE}"', "flat.svg"))
+            if not PHONES:
+                print("::notice title=Phones::GitHub changed the part for phones, so they get the same pieces as computers. It returned: " + html[:900].replace("\n", " "))
             return True
         print("::notice title=Hover::GitHub changed " + ", ".join(missing) + ". It returned: " + html[:900].replace("\n", " "))
     print("::warning title=Hover::GitHub does not allow the hover windows, so the graphs stay whole pictures.")
@@ -1430,10 +1497,10 @@ def trimmed(el, spots):
     return re.sub(r' d="([^"]*)"', keep, text)
 
 
-def windowed(name, svgs, months, rest):
+def windowed(name, width, alt, svgs, months, rest, most=WINDOWS_MOVING):
     """The files and the README html that show a drawing through windows, or None if everything in it moves."""
     moving = "<animate" in svgs["dark"] or "animation:" in svgs["dark"]
-    plan = plan_windows(svgs["dark"], months, WINDOWS_MOVING if moving else 260, rest)
+    plan = plan_windows(svgs["dark"], months, most if moving else 260, rest)
     if not plan:
         return None
     w, h, across, lines = plan
@@ -1442,6 +1509,12 @@ def windowed(name, svgs, months, rest):
     parts = {theme: parts_of(svg) for theme, svg in svgs.items()}
     stamp = hashlib.sha1("".join(svgs.values()).encode()).hexdigest()[:6]  # a new name for a new drawing, so nothing stale is shown
     meets = lambda boxes, b: not boxes or any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for a in boxes)
+    touch, mouse = (f'<source media="{media}" srcset="{FLAT}">' if PHONES else "" for media in (TOUCH, MOUSE))
+    align = ' align="absmiddle"' if PHONES else ""  # keeps the lines of empty pictures from taking up room
+    if PHONES:
+        (OUT / "flat.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 1"/>\n', encoding="utf-8")
+        whole = picture(name, f"{math.ceil(WIDE / PAGE * 1e6) / 1e4}%", alt, rest)
+        html.append(whole.replace("<picture>", "<picture>" + mouse).replace("<img ", f"<img{align} "))
     for r, line in enumerate(lines):
         out = ""
         for start, span, text in line:
@@ -1450,8 +1523,8 @@ def windowed(name, svgs, months, rest):
             group = f"{span}{'m' if alive else ''}"
             groups.setdefault(group, (span, []))[1].append((n, spot))
             dark, light = (f"{ASSETS}{name}-{stamp}-{group}-{t}.svg#w{n}" for t in ("dark", "light"))
-            out += (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">'
-                    f'<img src="{light}" width="{math.ceil(span * across / PAGE * 1e6) / 1e4}%" alt=""{hover(text)}></picture>')
+            out += (f'<picture>{touch}<source media="(prefers-color-scheme: dark)" srcset="{dark}">'
+                    f'<img src="{light}"{align} width="{math.ceil(span * across / PAGE * 1e6) / 1e4}%" alt=""{hover(text)}></picture>')
             n += 1
         html.append(out)
     for theme, pieces in parts.items():
@@ -1537,7 +1610,7 @@ def build_page():
         stop(f"There is a typo near line {e.lineno}: {e.msg}. A missing or extra comma or quote mark is the usual cause.")
 
     store = zipfile.ZipFile(ROOT / "engine" / "headers.zip")
-    choices = {"header": sorted(n[7:-9] for n in store.namelist() if n.endswith("-dark.svg")), "activity": list(VIEWS), "contributions": list(WORK)}
+    choices = {"header": sorted(n[7:-9] for n in store.namelist() if n.endswith("-dark.svg")), "stack": list(stack.STACKS), "activity": list(VIEWS), "contributions": list(WORK)}
     for key, options in choices.items():  # picked in the Run workflow menu: remember it
         picked = os.environ.get(key.upper(), "").strip()
         if picked in options:
@@ -1546,6 +1619,11 @@ def build_page():
         config.setdefault(key, {"header": "brain"}.get(key, options[0]))
         if config[key] not in options:
             stop(f'"{config[key]}" is not a choice for "{key}". Choose one of: ' + ", ".join(options))
+    if '"stack"' not in raw:
+        raw = remember(raw, "stack", config["stack"])
+    if "tech" not in config and '  "projects": [' in raw:  # write the list of tools down once, so it can be edited
+        rows = ",\n".join(f'    {{"name": {json.dumps(g["name"])}, "items": {json.dumps(g["items"])}}}' for g in stack.TECH)
+        raw = raw.replace('  "projects": [', f'  "tech": [\n{rows}\n  ],\n  "projects": [', 1)
     file.write_text(raw, encoding="utf-8")
 
     header = "header-" + config["header"]
@@ -1611,6 +1689,51 @@ def by_weekday(cells):
     return list(zip("Mon Tue Wed Thu Fri Sat Sun".split(), week))
 
 
+SPENT = [0]  # how much of README.md the windows take up so far
+
+
+def place(name, width, alt, text, months, windows, wanted, most=WINDOWS_MOVING):
+    """A drawing as windows, or as one picture when windows can't be used."""
+    svgs = {theme: (OUT / f"{name}-{theme}.svg").read_text(encoding="utf-8") for theme in THEMES}
+    made = windowed(name, width, alt, svgs, months, text, most) if windows and SPENT[0] < README_LIMIT else None
+    if not made or SPENT[0] + len(made[1]) > README_LIMIT:
+        return '<p align="center">\n  ' + picture(name, width, alt, text) + "\n</p>"
+    SPENT[0] += len(made[1])
+    for file, svg in made[0].items():
+        (OUT / file).write_text(svg, encoding="utf-8")
+        wanted.add(file)
+    return made[1]
+
+
+def build_stack(config, windows):
+    """The tech stack section, in the style picked in profile.json."""
+    tech, page, wanted = config.get("tech") or stack.TECH, ROOT / "README.md", set()
+    for n, g in enumerate(tech, 1):
+        if not isinstance(g, dict) or not g.get("name") or not isinstance(g.get("items"), list) or not g["items"]:
+            stop(f'Tech group number {n} needs a "name" and a list of "items".')
+    if config["stack"] == "circuit" and (len(tech) > 4 or any(len(g["items"]) > 6 for g in tech)):
+        print("::warning title=Tech stack::The circuit style has room for 4 groups of 6 tools. Pick another style to show them all.")
+    for theme, t in THEMES.items():
+        cards = stack.STACKS[config["stack"]](t, stack.prepare(t, tech, config.get("projects", [])))
+        for file, (svg, *_) in cards.items():
+            (OUT / f"{file}-{theme}.svg").write_text(svg, encoding="utf-8")
+            wanted.add(f"{file}-{theme}.svg")
+    if len(cards) == 1:
+        (file, (_, width, alt, _)), = cards.items()
+        style = config["stack"]  # the cards of the carousel pass everywhere, so it stays whole; belts and reels only need a few big windows
+        html = place(file, width, alt, stack.summary(tech), {}, windows and style != "carousel", wanted, 0 if style in ("belts", "slots") else 64)
+    else:
+        html = '<p align="center">\n  ' + "\n  ".join(picture(file, width, alt, text) for file, (_, width, alt, text) in cards.items()) + "\n</p>"
+    readme = page.read_text(encoding="utf-8")
+    if "<!-- STACK:START -->" not in readme:  # pages from before the styles
+        readme = re.sub(r'(## Tech stack\n+)<p align="center">.*?</p>', r"\1<!-- STACK:START -->\n<!-- STACK:END -->", readme, count=1, flags=re.S)
+    page.write_text(fill(readme, "STACK", html), encoding="utf-8")
+    for old in OUT.glob("stack-*.svg"):
+        if old.name not in wanted:
+            old.unlink()
+    print(f"Tech stack: {config['stack']}, {sum(len(g['items']) for g in tech)} tools.")
+
+
 def build_activity(data, view, work, windows=True):
     days, today = {dt.date.fromisoformat(d): n for d, n in data["days"].items()}, dt.date.fromisoformat(data["today"])
     DETAILS.clear()
@@ -1645,21 +1768,7 @@ def build_activity(data, view, work, windows=True):
             wanted.add(f"{file}-{name}.svg")
     best, cur = streaks(data["days"], today)
     top = lambda items: max(items, key=lambda r: r[1])[0]
-    size = 0
-
-    def graph(name, width, alt, text):
-        """A graph as windows, or as one picture when windows can't be used."""
-        nonlocal size
-        svgs = {theme: (OUT / f"{name}-{theme}.svg").read_text(encoding="utf-8") for theme in THEMES}
-        made = windowed(name, svgs, month_texts, text) if windows and size < README_LIMIT else None
-        if not made or size + len(made[1]) > README_LIMIT:
-            return '<p align="center">\n  ' + picture(name, width, alt, text) + "\n</p>"
-        size += len(made[1])
-        for file, svg in made[0].items():
-            (OUT / file).write_text(svg, encoding="utf-8")
-            wanted.add(file)
-        return made[1]
-
+    graph = lambda name, width, alt, text: place(name, width, alt, text, month_texts, windows, wanted)
     month_texts = {}
     for y in years:
         for m in range(1, 13):
@@ -1705,17 +1814,17 @@ def build_activity(data, view, work, windows=True):
 
 # ----------------------------------------------------------------- main
 
+stack.load(globals())
+
 if __name__ == "__main__":
-    settings = build_page()
+    settings, local, windows = build_page(), "--data" in sys.argv, False
     try:
-        if "--data" in sys.argv:
-            data, windows = json.loads(Path(sys.argv[sys.argv.index("--data") + 1]).read_text()), "--whole" not in sys.argv
-        else:
-            data, windows = fetch(os.environ.get("LOGIN", "Aman-Solo")), False
-            try:
-                windows = settings.get("hover", "on") != "off" and windows_allowed()
-            except (OSError, KeyError, ValueError) as e:
-                print(f"::warning title=Hover::Could not ask GitHub about windows ({e}), so the graphs stay whole pictures.")
+        windows = "--whole" not in sys.argv if local else settings.get("hover", "on") != "off" and windows_allowed()
+    except (OSError, KeyError, ValueError) as e:
+        print(f"::warning title=Hover::Could not ask GitHub about windows ({e}), so the graphs stay whole pictures.")
+    build_stack(settings, windows)
+    try:
+        data = json.loads(Path(sys.argv[sys.argv.index("--data") + 1]).read_text()) if local else fetch(os.environ.get("LOGIN", "Aman-Solo"))
         build_activity(data, settings["activity"], settings["contributions"], windows)
     except (OSError, RuntimeError, KeyError, TypeError, ValueError) as e:
         print(f"::warning title=Activity graphs::Kept the old graphs because GitHub's data could not be read ({e}).")
