@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://www.linkedin.com/in/aman-solo"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact-linkedin-dark.svg"><img src="./assets/contact-linkedin-light.svg" width="124" alt="LinkedIn"></picture></a>
   &nbsp;
-  <a href="mailto:amanuelsol765@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact-email-dark.svg"><img src="./assets/contact-email-light.svg" width="98" alt="Email"></picture></a>
+    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=amanuelsol765@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact-email-dark.svg"><img src="./assets/contact-email-light.svg" width="98" alt="Email amanuelsol765@gmail.com" title="amanuelsol765@gmail.com"></picture></a>
 </p>
 
 ## What I work on
