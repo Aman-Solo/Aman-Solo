@@ -258,12 +258,25 @@ def about_project(recent, name, count, private):
     info, days, began = recent.get("info", {}).get(name, {}), commit_days(recent, name), started_on(recent, name)
     if days:
         lines.append((f"Started {nice(began)}, last commit " if began else "Last commit ") + nice(days[-1]))
-        best = max(sorted(set(days)), key=days.count)
-        if len(set(days)) > 1 and days.count(best) > 1:
-            lines.append(f"Busiest day: {nice(best)}, with {days.count(best)}")
+        active = sorted(set(days))
+        if len(active) > 1:
+            lines.append(("Latest days: " if len(active) > 5 else "By day: ") + ", ".join(f"{nice(d)} ({days.count(d)})" for d in active[-5:]))
     if info.get("language"):
         lines.append(f"Mostly {info['language']}")
-    return "\n".join(lines + textwrap.wrap(info.get("about") or "", 52)[:2])
+    about = (info.get("about") or "").strip()
+    first = re.split(r"(?<=[.!?])\s", about)[0]
+    return "\n".join(lines + textwrap.wrap(short(first if len(first) > 20 else about, 130), 52))
+
+
+def about_recent(recent):
+    """The whole of the last weeks in one hover text."""
+    rows = sorted(recent["commits"], key=lambda r: (-r[1], r[0]))
+    lines = [f"The last {WINDOW} days", f"{many(sum(n for _, n in rows), 'commit')} to {many(len(rows), 'public project')}"]
+    if recent["private"]:
+        lines.append(many(recent["private"], "private contribution"))
+    lines += [f"{n}: {c}" for n, c in rows[:7]] + ([f"and {len(rows) - 7} more"] if len(rows) > 7 else [])
+    last = max(((commit_days(recent, n) or [dt.date.min])[-1], n) for n, _ in rows) if rows else (dt.date.min, "")
+    return "\n".join(lines + ([f"Latest commit: {nice(last[0])}, {last[1]}"] if last[0] > dt.date.min else []))
 
 
 def about_commit(recent, name, count, private, k, unit=1):
@@ -1309,7 +1322,7 @@ def parts_of(svg):
     return parts
 
 
-def plan_windows(svg, months, most):
+def plan_windows(svg, months, most, rest=""):
     """Decide which hover text belongs to which part of a drawing. Returns the size of a window and [row][start, span, text]."""
     width, height = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
     projects = {text.split("\n")[0]: text for text, *_ in marks_of(svg) if not re.search(r"\nCommit \d", text)}
@@ -1356,6 +1369,7 @@ def plan_windows(svg, months, most):
                     seen = [t for t in (covers(quiet, x, y, 0) for x, y in spots[::4]) if t]
                     here = seen[:1]
                 text = "\n\n".join(here) if len(here) < 3 else "\n".join(t.split("\n")[0] for t in here[:12]) + (f"\nand {len(here) - 12} more" if len(here) > 12 else "")
+                text = text or rest  # no silent areas: the background tells you about the whole graph
                 if line and line[-1][2] == text:
                     line[-1][1] += 1
                 else:
@@ -1416,10 +1430,10 @@ def trimmed(el, spots):
     return re.sub(r' d="([^"]*)"', keep, text)
 
 
-def windowed(name, svgs, months):
+def windowed(name, svgs, months, rest):
     """The files and the README html that show a drawing through windows, or None if everything in it moves."""
     moving = "<animate" in svgs["dark"] or "animation:" in svgs["dark"]
-    plan = plan_windows(svgs["dark"], months, WINDOWS_MOVING if moving else 260)
+    plan = plan_windows(svgs["dark"], months, WINDOWS_MOVING if moving else 260, rest)
     if not plan:
         return None
     w, h, across, lines = plan
@@ -1637,7 +1651,7 @@ def build_activity(data, view, work, windows=True):
         """A graph as windows, or as one picture when windows can't be used."""
         nonlocal size
         svgs = {theme: (OUT / f"{name}-{theme}.svg").read_text(encoding="utf-8") for theme in THEMES}
-        made = windowed(name, svgs, month_texts) if windows and size < README_LIMIT else None
+        made = windowed(name, svgs, month_texts, text) if windows and size < README_LIMIT else None
         if not made or size + len(made[1]) > README_LIMIT:
             return '<p align="center">\n  ' + picture(name, width, alt, text) + "\n</p>"
         size += len(made[1])
@@ -1661,7 +1675,7 @@ def build_activity(data, view, work, windows=True):
         recent = data["recent"]
         commits = sum(n for _, n in recent["commits"])
         note = f"{many(commits, 'commit')} to {many(len(recent['commits']), 'public project')}"
-        text = f"The last {WINDOW} days\n{note}" + (f"\n{many(recent['private'], 'private contribution')}" if recent["private"] else "")
+        text = about_recent(recent)
         contributions = (graph(*[(f, w, alt, text) for f, (_, w, alt) in cards.items()][0]) if len(cards) == 1
                          else '<p align="center">\n  ' + "\n  ".join(picture(f, w, alt, text) for f, (_, w, alt) in cards.items()) + "\n</p>")
         contributions += "\n" + project_labels(recent) + "\n" + fold("Every project", f"{note} in the last {WINDOW} days", project_table(recent)) + fold("Day by day", "what I did and when", day_table(days, today)).rstrip()
