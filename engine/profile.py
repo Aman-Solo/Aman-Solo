@@ -1190,11 +1190,12 @@ def picture(name, width, alt, text=""):
 # GitHub shows a graph as one flat picture, and a picture can only have one hover text. So a graph
 # goes on the page as many small windows onto the same drawing, side by side without a gap, and
 # every window has a hover text of its own. Together they look exactly like the one picture.
+# <sub> is there because GitHub gives it no line height, which lets the rows touch.
 
-GRIDS = [(72, 18), (60, 16), (48, 14), (40, 12), (36, 11), (30, 10), (24, 9), (20, 8), (16, 6)]  # finest first
-SPANS = (72, 36, 24, 12, 6, 4, 3, 2, 1)  # how many columns one window may cover
+PAGE, WIDE = 846, 840  # a README is 846 pixels wide on GitHub, and a graph fills 840 of them
+GRIDS = [(12, 24), (14, 26), (15, 30), (20, 30), (20, 36), (24, 40), (28, 44), (30, 54), (35, 60), (42, 72)]  # window sizes in whole pixels, finest first
+SPANS = (35, 20, 10, 6, 4, 3, 2, 1)  # how many columns one window may cover, besides a full row
 WINDOWS_MOVING = int(os.environ.get("MOVING", 60))
-SHRINK = "<sup><sub><sub><sub><sub><sub><sub><sub>", "</sub></sub></sub></sub></sub></sub></sub></sup>"  # no line height and tiny text: rows touch, and nothing invisible catches the mouse
 README_LIMIT = 430_000  # GitHub cuts a README off at 500 KiB
 
 
@@ -1309,7 +1310,7 @@ def parts_of(svg):
 
 
 def plan_windows(svg, months, most):
-    """Decide which hover text belongs to which part of a drawing. Returns columns, rows and [row][start, span, text]."""
+    """Decide which hover text belongs to which part of a drawing. Returns the size of a window and [row][start, span, text]."""
     width, height = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
     projects = {text.split("\n")[0]: text for text, *_ in marks_of(svg) if not re.search(r"\nCommit \d", text)}
     real, quiet = {}, {}
@@ -1338,8 +1339,10 @@ def plan_windows(svg, months, most):
                 found = text
         return found
 
-    for cols, rows in GRIDS:
-        w, h, plan = width / cols, height / rows, []
+    for across, down in GRIDS:
+        unit = width / WIDE
+        cols, w, h, plan = WIDE // across, across * unit, down * unit, []
+        rows = math.ceil(height / h)
         for r in range(rows):
             line = []
             for c in range(cols):
@@ -1352,7 +1355,7 @@ def plan_windows(svg, months, most):
                 if not here:
                     seen = [t for t in (covers(quiet, x, y, 0) for x, y in spots[::4]) if t]
                     here = seen[:1]
-                text = "\n\n".join(here[:3]) + (f"\n\nand {len(here) - 3} more" if len(here) > 3 else "")
+                text = "\n\n".join(here) if len(here) < 3 else "\n".join(t.split("\n")[0] for t in here[:12]) + (f"\nand {len(here) - 12} more" if len(here) > 12 else "")
                 if line and line[-1][2] == text:
                     line[-1][1] += 1
                 else:
@@ -1360,13 +1363,13 @@ def plan_windows(svg, months, most):
             cut = []
             for start, span, text in line:
                 while span:
-                    k = next(k for k in SPANS if k <= span)
+                    k = next(k for k in (cols, *SPANS) if k <= span)
                     cut.append((start, k, text))
                     start, span = start + k, span - k
             plan.append(cut)
         if sum(map(len, plan)) <= most:
             break
-    return width, height, cols, rows, plan
+    return w, h, across, plan
 
 
 ASSETS = "./assets/"
@@ -1378,13 +1381,13 @@ def windows_allowed():
     raw = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{os.environ.get('GITHUB_REF_NAME') or 'main'}/assets/"
     for base in (raw, ASSETS):
         sample = base + "activity-dark.svg#w7"
-        text = (f'<div>\n{SHRINK[0]}\n<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{sample}">'
-                f'<img src="{sample}" width="1.25%" align="top" title="one&#10;two"></picture></p>\n{SHRINK[1]}\n</div>')
+        text = (f'<div>\n<sub>\n<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{sample}">'
+                f'<img src="{sample}" width="1.25%" title="one&#10;two"></picture></p>\n</sub>\n</div>')
         req = urllib.request.Request("https://api.github.com/markdown", json.dumps({"text": text, "mode": "gfm", "context": os.environ["GITHUB_REPOSITORY"]}).encode(),
                                      {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "User-Agent": "profile-activity"})
         with urllib.request.urlopen(req, timeout=30) as res:
             html = res.read().decode()
-        missing = [part for part in (f'srcset="{sample}"', f'src="{sample}"', 'width="1.25%"', 'align="top"', 'title="one', SHRINK[0]) if part not in html.replace("\n", "")]
+        missing = [part for part in (f'srcset="{sample}"', f'src="{sample}"', 'width="1.25%"', 'title="one', "<sub>") if part not in html.replace("\n", "")]
         if not missing:
             ASSETS = base
             return True
@@ -1419,8 +1422,9 @@ def windowed(name, svgs, months):
     plan = plan_windows(svgs["dark"], months, WINDOWS_MOVING if moving else 260)
     if not plan:
         return None
-    width, height, cols, rows, lines = plan
-    w, h, files, n, groups, html = width / cols, height / rows, {}, 0, {}, []
+    w, h, across, lines = plan
+    files, n, groups, html = {}, 0, {}, []
+    tall = h * 1.0001  # a hair more, so rounding never leaves a gap between two rows
     parts = {theme: parts_of(svg) for theme, svg in svgs.items()}
     stamp = hashlib.sha1("".join(svgs.values()).encode()).hexdigest()[:6]  # a new name for a new drawing, so nothing stale is shown
     meets = lambda boxes, b: not boxes or any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for a in boxes)
@@ -1433,16 +1437,16 @@ def windowed(name, svgs, months):
             groups.setdefault(group, (span, []))[1].append((n, spot))
             dark, light = (f"{ASSETS}{name}-{stamp}-{group}-{t}.svg#w{n}" for t in ("dark", "light"))
             out += (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">'
-                    f'<img src="{light}" width="{span/cols*99:.3f}%" align="top" alt=""{hover(text)}></picture>')
+                    f'<img src="{light}" width="{math.ceil(span * across / PAGE * 1e6) / 1e4}%" alt=""{hover(text)}></picture>')
             n += 1
         html.append(out)
     for theme, pieces in parts.items():
         for group, (span, spots) in groups.items():  # Safari wants a file to have the shape of its windows, so one file per shape
             body = "".join(trimmed(el, [spot for _, spot in spots]) for el, area, _ in pieces if any(meets(area, spot) for _, spot in spots))
             body = re.sub(r"<title>[^<]*</title>", "", body.replace(' xmlns="http://www.w3.org/2000/svg"', ""))
-            views = "".join(f'<view id="w{i}" viewBox="{x:.2f} {y:.2f} {span*w:.2f} {h:.2f}" preserveAspectRatio="xMidYMid slice"/>' for i, (x, y, *_) in spots)
-            files[f"{name}-{stamp}-{group}-{theme}.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {span*w:.2f} {h:.2f}" preserveAspectRatio="xMidYMid slice" font-family="{esc(FONT)}">{body}{views}</svg>\n'
-    return files, f'<div>\n{SHRINK[0]}\n<p align="center">\n' + "<br>\n".join(html) + f"\n</p>\n{SHRINK[1]}\n</div>"
+            views = "".join(f'<view id="w{i}" viewBox="{x:.4f} {y:.4f} {span*w:.6f} {tall:.6f}" preserveAspectRatio="xMidYMid slice"/>' for i, (x, y, *_) in spots)
+            files[f"{name}-{stamp}-{group}-{theme}.svg"] = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {span*w:.6f} {tall:.6f}" preserveAspectRatio="xMidYMid slice" font-family="{esc(FONT)}">{body}{views}</svg>\n'
+    return files, f'<div>\n<sub>\n<p align="center">\n' + "<br>\n".join(html) + f"\n</p>\n</sub>\n</div>"
 
 
 def month_labels(cells, year_months):
