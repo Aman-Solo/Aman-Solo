@@ -8,6 +8,11 @@ on:
         type: choice
         default: keep the current one
         options: [keep the current one, brain, columns, name, dna, sphere, orbit, quiet-brain, layers, raised, clean, nameplate, terminal, split, pulse, gyroscope, atom, tesseract, helix, neurons, keycaps, podium, ribbon, engraved, monogram, attractor, two-scripts, flipboard, cradle, mobius, impossible, isometric, shadow, crystal, room]
+      stack:
+        description: Tech stack style
+        type: choice
+        default: keep the current one
+        options: [keep the current one, panels, floors, neural, mind, circuit, keyboard, periodic, carousel, orbits, blocks, belts, stars, rack, helix, bubbles, hive, slots]
       activity:
         description: GitHub activity style
         type: choice
@@ -24,7 +29,7 @@ on:
       - engine/**
       - .github/**
   schedule:
-    - cron: "7,22,37,52 * * * *" # looks for new activity every hour
+    - cron: "7,22,37,52 * * * *" # looks for new activity four times an hour
 
 permissions:
   contents: write
@@ -42,6 +47,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LOGIN: ${{ github.repository_owner }}
           HEADER: ${{ inputs.header }}
+          STACK: ${{ inputs.stack }}
           ACTIVITY: ${{ inputs.activity }}
           CONTRIBUTIONS: ${{ inputs.contributions }}
       - name: Save what changed
