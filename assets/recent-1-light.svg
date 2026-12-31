@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-label="Last 60 days: EV-Spare-Parts-Import-Prioritization 14, ML-Advanced-Supervised-Learning 7, ML-Big-Data-Lab1 3, hopfield-graded-network-numpy 2, ML-Big-Data-Lab2 1, hopfield-network-numpy 1, Private work 16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"><path d="M850 1l9 9V440L850 430z" fill="#3557ff"/><path d="M1 430l9 9H860L850 430z" fill="#11142d"/><rect x="1" y="1" width="849" height="429" fill="#ffffff" stroke="#11142d" stroke-width="1.5"/><path d="M469.2 184.8Q510.4 143.5 595.3 130.3" stroke="#008f7a" stroke-width="4.6" fill="none" opacity=".5"><title>EV-Spare-Parts-Import-Prioritization
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-label="Last 60 days: EV-Spare-Parts-Import-Prioritization 14, ML-Advanced-Supervised-Learning 7, ML-Big-Data-Lab1 3, hopfield-graded-network-numpy 2, ML-Big-Data-Lab2 1, burgers-pinn 1, hopfield-network-numpy 1, Private work 16" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"><path d="M850 1l9 9V440L850 430z" fill="#3557ff"/><path d="M1 430l9 9H860L850 430z" fill="#11142d"/><rect x="1" y="1" width="849" height="429" fill="#ffffff" stroke="#11142d" stroke-width="1.5"/><path d="M469.2 184.8Q510.4 143.5 595.3 130.3" stroke="#008f7a" stroke-width="4.6" fill="none" opacity=".5"><title>EV-Spare-Parts-Import-Prioritization
 14 commits in the last 60 days
 Started Nov 17, last commit Nov 19
 By day: Nov 17 (2), Nov 18 (9), Nov 19 (3)
@@ -22,13 +22,10 @@ From-scratch NumPy implementation of Hopfield's 1984
 graded-response (continuous) network, built on the
 1982 two-state model.</title></path><path d="M352.5 261.4Q266.6 297.3 153.4 288.9" stroke="#008f7a" stroke-width="1.8" fill="none" opacity=".5"><title>ML-Big-Data-Lab2
 1 commit in the last 60 days
-Started Nov 15, last commit Nov 15</title></path><path d="M344.9 213.1Q243.6 176.5 124.7 188.8" stroke="#008f7a" stroke-width="1.8" fill="none" opacity=".5"><title>hopfield-network-numpy
-1 commit in the last 60 days
-Started Dec 5, last commit Dec 5
-Mostly Python
-Classical Hopfield network (Hopfield, 1982)
-implemented from scratch in NumPy, with tests and
-experiments reproducing the paper's…</title></path><path d="M396.9 179.0Q334.5 157.0 321.3 118.2" stroke="#7a22e6" stroke-width="5.0" fill="none" opacity=".5" stroke-dasharray="6 5"><title>Private work
+Started Nov 15, last commit Nov 15</title></path><path d="M344.9 213.1Q243.6 176.5 124.7 188.8" stroke="#008f7a" stroke-width="2.0" fill="none" opacity=".5"><title>2 more projects
+2 commits in the last 60 days
+burgers-pinn: 1
+hopfield-network-numpy: 1</title></path><path d="M396.9 179.0Q334.5 157.0 321.3 118.2" stroke="#7a22e6" stroke-width="5.0" fill="none" opacity=".5" stroke-dasharray="6 5"><title>Private work
 16 contributions in the last 60 days
 Latest on Dec 22</title></path><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>EV-Spare-Parts-Import-Prioritization
 Commit 1 of 14, on Tuesday, Nov 17</title><animateMotion dur="6s" begin="0.00s" repeatCount="indefinite" path="M469.2 184.8Q510.4 143.5 595.3 130.3"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>EV-Spare-Parts-Import-Prioritization
@@ -57,8 +54,13 @@ Commit 2 of 3, on Wednesday, Nov 11</title><animateMotion dur="6s" begin="-2.80s
 Commit 3 of 3, on Wednesday, Nov 11</title><animateMotion dur="6s" begin="-4.80s" repeatCount="indefinite" path="M482.9 271.9Q583.5 273.0 647.1 310.7"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>hopfield-graded-network-numpy
 Commit 1 of 2, on Saturday, Dec 5</title><animateMotion dur="6s" begin="-1.20s" repeatCount="indefinite" path="M413.9 287.6Q374.1 312.3 385.9 343.2"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>hopfield-graded-network-numpy
 Commit 2 of 2, on Monday, Dec 21</title><animateMotion dur="6s" begin="-4.20s" repeatCount="indefinite" path="M413.9 287.6Q374.1 312.3 385.9 343.2"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>ML-Big-Data-Lab2
-Commit 1 of 1, on Sunday, Nov 15</title><animateMotion dur="6s" begin="-1.60s" repeatCount="indefinite" path="M352.5 261.4Q266.6 297.3 153.4 288.9"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>hopfield-network-numpy
-Commit 1 of 1, on Saturday, Dec 5</title><animateMotion dur="6s" begin="-2.00s" repeatCount="indefinite" path="M344.9 213.1Q243.6 176.5 124.7 188.8"/></circle><circle r="4" fill="#7a22e6" stroke="#ffffff" stroke-width="1.2"><title>Private work
+Commit 1 of 1, on Sunday, Nov 15</title><animateMotion dur="6s" begin="-1.60s" repeatCount="indefinite" path="M352.5 261.4Q266.6 297.3 153.4 288.9"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>2 more projects
+2 commits in the last 60 days
+burgers-pinn: 1
+hopfield-network-numpy: 1</title><animateMotion dur="6s" begin="-2.00s" repeatCount="indefinite" path="M344.9 213.1Q243.6 176.5 124.7 188.8"/></circle><circle r="4" fill="#c4106f" stroke="#ffffff" stroke-width="1.2"><title>2 more projects
+2 commits in the last 60 days
+burgers-pinn: 1
+hopfield-network-numpy: 1</title><animateMotion dur="6s" begin="-5.00s" repeatCount="indefinite" path="M344.9 213.1Q243.6 176.5 124.7 188.8"/></circle><circle r="4" fill="#7a22e6" stroke="#ffffff" stroke-width="1.2"><title>Private work
 16 contributions in the last 60 days
 Latest on Dec 22</title><animateMotion dur="6s" begin="-2.40s" repeatCount="indefinite" path="M396.9 179.0Q334.5 157.0 321.3 118.2"/></circle><circle r="4" fill="#7a22e6" stroke="#ffffff" stroke-width="1.2"><title>Private work
 16 contributions in the last 60 days
@@ -134,20 +136,14 @@ graded-response (continuous) network, built on the
 1 commit in the last 60 days
 Started Nov 15, last commit Nov 15</title><circle cx="153.4" cy="288.9" r="14.8" fill="url(#n4)"/></g><g><title>ML-Big-Data-Lab2
 1 commit in the last 60 days
-Started Nov 15, last commit Nov 15</title><text x="153.43" y="319.698" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">ML-Big-Data-</text><text x="153.43" y="334.698" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">Lab2</text><text x="153.43" y="351.698" font-size="12.5" font-weight="400" fill="#454c6b" text-anchor="middle">1 commit</text></g><radialGradient id="n5" cx=".35" cy=".3" r=".8"><stop stop-color="#008f7a"/><stop offset=".5" stop-color="#008f7a"/><stop offset="1" stop-color="#00493e"/></radialGradient><g><title>hopfield-network-numpy
-1 commit in the last 60 days
-Started Dec 5, last commit Dec 5
-Mostly Python
-Classical Hopfield network (Hopfield, 1982)
-implemented from scratch in NumPy, with tests and
-experiments reproducing the paper's…</title><circle cx="124.7" cy="188.8" r="14.8" fill="url(#n5)"/></g><g><title>hopfield-network-numpy
-1 commit in the last 60 days
-Started Dec 5, last commit Dec 5
-Mostly Python
-Classical Hopfield network (Hopfield, 1982)
-implemented from scratch in NumPy, with tests and
-experiments reproducing the paper's…</title><text x="124.673" y="219.585" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">hopfield-</text><text x="124.673" y="234.585" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">network-numpy</text><text x="124.673" y="251.585" font-size="12.5" font-weight="400" fill="#454c6b" text-anchor="middle">1 commit</text></g><radialGradient id="n6" cx=".35" cy=".3" r=".8"><stop stop-color="#7a22e6"/><stop offset=".5" stop-color="#7a22e6"/><stop offset="1" stop-color="#3c0c80"/></radialGradient><g><title>Private work
+Started Nov 15, last commit Nov 15</title><text x="153.43" y="319.698" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">ML-Big-Data-</text><text x="153.43" y="334.698" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">Lab2</text><text x="153.43" y="351.698" font-size="12.5" font-weight="400" fill="#454c6b" text-anchor="middle">1 commit</text></g><radialGradient id="n5" cx=".35" cy=".3" r=".8"><stop stop-color="#008f7a"/><stop offset=".5" stop-color="#008f7a"/><stop offset="1" stop-color="#00493e"/></radialGradient><g><title>2 more projects
+2 commits in the last 60 days
+burgers-pinn: 1
+hopfield-network-numpy: 1</title><circle cx="124.7" cy="188.8" r="16.3" fill="url(#n5)"/></g><g><title>2 more projects
+2 commits in the last 60 days
+burgers-pinn: 1
+hopfield-network-numpy: 1</title><text x="124.673" y="221.138" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="middle">2 more projects</text><text x="124.673" y="238.138" font-size="12.5" font-weight="400" fill="#454c6b" text-anchor="middle">2 commits</text></g><radialGradient id="n6" cx=".35" cy=".3" r=".8"><stop stop-color="#7a22e6"/><stop offset=".5" stop-color="#7a22e6"/><stop offset="1" stop-color="#3c0c80"/></radialGradient><g><title>Private work
 16 contributions in the last 60 days
 Latest on Dec 22</title><circle cx="321.3" cy="118.2" r="26.0" fill="#ffffff" stroke="#7a22e6" stroke-width="2.5" stroke-dasharray="5 4"/></g><g><title>Private work
 16 contributions in the last 60 days
-Latest on Dec 22</title><text x="286.316" y="110.214" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="end">Private work</text><text x="286.316" y="127.214" font-size="12.5" font-weight="400" fill="#454c6b" text-anchor="end">16 contributions</text></g><text x="828" y="50" font-size="44" font-weight="800" fill="#0b0e24" text-anchor="end">28</text><text x="828" y="74" font-size="15" font-weight="500" fill="#454c6b" text-anchor="end">commits in the last 60 days</text><text x="828" y="96" font-size="14" font-weight="700" fill="#7a22e6" text-anchor="end">plus 16 private contributions</text><text x="32" y="50" font-size="15" font-weight="700" fill="#0b0e24" text-anchor="start">What's on my mind</text><text x="32" y="70" font-size="14" font-weight="400" fill="#454c6b" text-anchor="start">One signal per commit</text><text x="32" y="90" font-size="13" font-weight="400" fill="#454c6b" text-anchor="start">Updated Dec 31</text></svg>
+Latest on Dec 22</title><text x="286.316" y="110.214" font-size="12.5" font-weight="600" fill="#0b0e24" text-anchor="end">Private work</text><text x="286.316" y="127.214" font-size="12.5" font-weight="400" fill="#454c6b" text-anchor="end">16 contributions</text></g><text x="828" y="50" font-size="44" font-weight="800" fill="#0b0e24" text-anchor="end">29</text><text x="828" y="74" font-size="15" font-weight="500" fill="#454c6b" text-anchor="end">commits in the last 60 days</text><text x="828" y="96" font-size="14" font-weight="700" fill="#7a22e6" text-anchor="end">plus 16 private contributions</text><text x="32" y="50" font-size="15" font-weight="700" fill="#0b0e24" text-anchor="start">What's on my mind</text><text x="32" y="70" font-size="14" font-weight="400" fill="#454c6b" text-anchor="start">One signal per commit</text><text x="32" y="90" font-size="13" font-weight="400" fill="#454c6b" text-anchor="start">Updated Dec 31</text></svg>
